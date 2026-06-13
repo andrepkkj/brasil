@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brasil x Marrocos — Copa 2026</title>
+<style>
+  :root {
+    --bg: #0f1117; --bg2: #181c27; --bg3: #1e2333;
+    --border: rgba(255,255,255,0.08); --border2: rgba(255,255,255,0.14);
+    --text: #f0f2f8; --text2: #8b92a8; --text3: #555e78;
+    --green: #1dbe85; --green-bg: rgba(29,190,133,0.15); --green-bd: rgba(29,190,133,0.4);
+    --green-text: #0d6e4a;
+    --amber: #f5a623; --amber-bg: rgba(245,166,35,0.15); --amber-bd: rgba(245,166,35,0.4);
+    --amber-text: #7a4f00;
+    --red: #ff6b6b; --red-bg: rgba(255,107,107,0.15); --red-bd: rgba(255,107,107,0.4);
+    --red-text: #8b1a1a;
+    --blue: #4a9eff; --blue-bg: rgba(74,158,255,0.15);
+    --radius: 10px; --radius-lg: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; font-size: 14px; line-height: 1.5; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 20px 16px 60px; }
+
+  /* HEADER */
+  .match-header { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px 20px; margin-bottom: 20px; text-align: center; }
+  .match-title { font-size: clamp(13px,2vw,15px); color: var(--green); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 10px; }
+  .match-teams { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; }
+  .match-team { text-align: center; }
+  .match-flag { font-size: clamp(36px,8vw,52px); display: block; margin-bottom: 6px; }
+  .match-name { font-size: clamp(16px,3vw,22px); font-weight: 700; color: var(--text); }
+  .match-coach { font-size: 12px; color: var(--text2); margin-top: 3px; }
+  .vs { font-size: clamp(14px,2vw,18px); font-weight: 700; color: var(--text3); padding: 0 8px; }
+  .match-meta { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .meta-tag { font-size: 12px; background: var(--bg3); border: 1px solid var(--border); border-radius: 20px; padding: 4px 12px; color: var(--text2); }
+
+  /* LEGENDA */
+  .legenda { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .leg-item { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 20px; }
+  .leg-verde { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-bd); }
+  .leg-amarelo { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-bd); }
+  .leg-vermelho { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-bd); }
+  .leg-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .dot-g { background: var(--green); } .dot-a { background: var(--amber); } .dot-r { background: var(--red); }
+
+  /* PROB BADGE */
+  .prob { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 20px; white-space: nowrap; }
+  .prob-g { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-bd); }
+  .prob-a { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-bd); }
+  .prob-r { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-bd); }
+  .prob-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+  /* PROB CELLS */
+  .prob-overview { display: grid; grid-template-columns: repeat(3,1fr); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 20px; }
+  .prob-cell { padding: 20px 12px; text-align: center; border-right: 1px solid var(--border); }
+  .prob-cell:last-child { border-right: none; }
+  .prob-lbl { font-size: 11px; color: var(--text2); margin-bottom: 8px; font-weight: 500; }
+  .prob-pct { font-size: clamp(28px,5vw,38px); font-weight: 700; line-height: 1; margin-bottom: 8px; }
+  .prob-bar-w { height: 4px; background: var(--bg3); border-radius: 2px; overflow: hidden; }
+  .prob-bar { height: 100%; border-radius: 2px; }
+
+  /* SECTION */
+  .sec { margin-bottom: 28px; }
+  .sec-title { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid var(--green); display: flex; align-items: center; gap: 8px; }
+  .sec-icon { font-size: 18px; }
+  .sub-title { font-size: 13px; font-weight: 600; color: var(--text2); margin: 14px 0 8px; text-transform: uppercase; letter-spacing: .06em; }
+
+  /* CARDS ESCALAÇÃO */
+  .lineups { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  @media(max-width:600px){ .lineups { grid-template-columns: 1fr; } }
+  .lc { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .lc-hdr { padding: 12px 14px; background: var(--bg3); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+  .lc-flag { font-size: 20px; }
+  .lc-name { font-size: 13px; font-weight: 700; color: var(--text); }
+  .lc-schema { font-size: 11px; color: var(--green); font-weight: 600; margin-left: auto; }
+  .pos-group { padding: 8px 14px; border-bottom: 1px solid var(--border); }
+  .pos-group:last-of-type { border-bottom: none; }
+  .pos-lbl { font-size: 9px; font-weight: 700; letter-spacing: .08em; color: var(--text3); text-transform: uppercase; margin-bottom: 5px; }
+  .player-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+  .player-num { font-size: 10px; color: var(--text3); width: 18px; text-align: right; font-weight: 700; }
+  .player-name { font-size: 12px; color: var(--text); }
+  .lc-note { padding: 7px 14px; font-size: 10px; color: var(--amber); border-top: 1px solid var(--border); font-style: italic; }
+
+  /* TABLES */
+  .tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 14px; }
+  table { width: 100%; border-collapse: collapse; min-width: 320px; }
+  thead tr th { background: #0d2137; color: #fff; font-size: 11px; font-weight: 600; padding: 10px 12px; text-align: center; border-right: 1px solid var(--border); white-space: nowrap; }
+  thead tr th:first-child { text-align: left; }
+  thead tr th:last-child { border-right: none; }
+  tbody tr td { padding: 8px 12px; font-size: 12px; color: var(--text2); border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); text-align: center; vertical-align: middle; }
+  tbody tr td:first-child { text-align: left; color: var(--text); }
+  tbody tr td:last-child { border-right: none; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* H2H */
+  .h2h-sum { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 14px; }
+  .h2h-stat { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; text-align: center; }
+  .h2h-num { font-size: 30px; font-weight: 700; }
+  .h2h-lbl { font-size: 11px; color: var(--text2); margin-top: 4px; }
+
+  /* INSIGHTS */
+  .insight { display: flex; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--border); background: var(--bg2); }
+  .insight:first-child { border-radius: var(--radius) var(--radius) 0 0; }
+  .insight:last-child { border-bottom: none; border-radius: 0 0 var(--radius) var(--radius); }
+  .insight-icon { font-size: 18px; flex-shrink: 0; }
+  .insight-text { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+  /* TOP PICKS */
+  .picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 10px; margin-bottom: 20px; }
+  .pick { background: var(--bg2); border: 1px solid var(--green-bd); border-radius: var(--radius); padding: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .pick-left { }
+  .pick-market { font-size: 11px; color: var(--text2); margin-bottom: 4px; }
+  .pick-aposta { font-size: 13px; font-weight: 600; color: var(--text); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  /* NAV */
+  .nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; position: sticky; top: 0; background: var(--bg); padding: 10px 0; z-index: 10; border-bottom: 1px solid var(--border); }
+  .nav a { font-size: 12px; font-weight: 500; padding: 5px 12px; border-radius: 20px; background: var(--bg2); border: 1px solid var(--border); color: var(--text2); text-decoration: none; white-space: nowrap; }
+  .nav a:hover { color: var(--green); border-color: var(--green-bd); }
+
+  /* JOGADOR TABLE */
+  .jog-table th, .jog-table td { font-size: 11px; padding: 7px 8px; }
+  .jog-name { font-size: 12px !important; font-weight: 600 !important; color: var(--text) !important; text-align: left !important; }
+
+  /* AVISO */
+  .aviso { background: var(--red-bg); border: 1px solid var(--red-bd); border-radius: var(--radius); padding: 12px 16px; font-size: 12px; color: var(--red); margin-top: 24px; text-align: center; }
+  .fonte { font-size: 11px; color: var(--text3); text-align: center; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="match-header">
+    <div class="match-title">Copa do Mundo 2026 — Grupo C · 1ª Rodada</div>
+    <div class="match-teams">
+      <div class="match-team">
+        <span class="match-flag">🇧🇷</span>
+        <div class="match-name">Brasil</div>
+        <div class="match-coach">Carlo Ancelotti · 4-3-3</div>
+      </div>
+      <div class="vs">VS</div>
+      <div class="match-team">
+        <span class="match-flag">🇲🇦</span>
+        <div class="match-name">Marrocos</div>
+        <div class="match-coach">Mohamed Ouahbi · 4-3-3</div>
+      </div>
+    </div>
+    <div class="match-meta">
+      <span class="meta-tag">📍 MetLife Stadium, Nova Jersey</span>
+      <span class="meta-tag">📅 13 jun 2026 · 19h (Brasília)</span>
+      <span class="meta-tag">🏳️ Árbitro: Slavko Vinčić (Eslovênia)</span>
+      <span class="meta-tag">📊 4.0 amarelos · 0.3 vermelhos/jogo</span>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <a href="#probabilidades">Probabilidades</a>
+    <a href="#escalacoes">Escalações</a>
+    <a href="#h2h">H2H</a>
+    <a href="#gols">Gols</a>
+    <a href="#escanteios">Escanteios</a>
+    <a href="#cartoes">Cartões</a>
+    <a href="#placar">Placar</a>
+    <a href="#especiais">Especiais</a>
+    <a href="#jogadores">Jogadores</a>
+    <a href="#recomendacoes">Recomendações</a>
+  </nav>
+
+  <!-- LEGENDA -->
+  <div class="legenda">
+    <div class="leg-item leg-verde"><span class="leg-dot dot-g"></span>Verde = Alta chance (65%+)</div>
+    <div class="leg-item leg-amarelo"><span class="leg-dot dot-a"></span>Amarelo = Média (40–64%)</div>
+    <div class="leg-item leg-vermelho"><span class="leg-dot dot-r"></span>Vermelho = Baixa (abaixo 40%)</div>
+  </div>
+
+  <!-- PROBABILIDADES -->
+  <div class="sec" id="probabilidades">
+    <div class="sec-title"><span class="sec-icon">📊</span>Probabilidades Gerais</div>
+    <div class="prob-overview">
+      <div class="prob-cell">
+        <div class="prob-lbl" style="color:#4a9eff">Brasil</div>
+        <div class="prob-pct" style="color:#4a9eff">48%</div>
+        <div class="prob-bar-w"><div class="prob-bar" style="width:48%;background:#4a9eff"></div></div>
+      </div>
+      <div class="prob-cell">
+        <div class="prob-lbl">Empate</div>
+        <div class="prob-pct" style="color:var(--text2)">24%</div>
+        <div class="prob-bar-w"><div class="prob-bar" style="width:24%;background:var(--text3)"></div></div>
+      </div>
+      <div class="prob-cell">
+        <div class="prob-lbl" style="color:#ff6b6b">Marrocos</div>
+        <div class="prob-pct" style="color:#ff6b6b">28%</div>
+        <div class="prob-bar-w"><div class="prob-bar" style="width:28%;background:#ff6b6b"></div></div>
+      </div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Mercado</th><th>Brasil</th><th>Empate</th><th>Marrocos</th></tr></thead>
+        <tbody>
+          <tr><td>Resultado — Partida</td><td>P(48)</td><td>P(24)</td><td>P(28)</td></tr>
+          <tr><td>Resultado — 1º Tempo</td><td>P(32)</td><td>P(52)</td><td>P(16)</td></tr>
+          <tr><td>Resultado — 2º Tempo</td><td>P(42)</td><td>P(38)</td><td>P(20)</td></tr>
+          <tr><td>Resultado — 10 Minutos</td><td>P(28)</td><td>P(62)</td><td>P(10)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub-title">Chance Dupla</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Mercado</th><th>Probabilidade</th></tr></thead>
+        <tbody>
+          <tr><td>Brasil ou Empate</td><td>P(72)</td></tr>
+          <tr><td>Empate ou Marrocos</td><td>P(52)</td></tr>
+          <tr><td>Brasil ou Marrocos</td><td>P(76)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub-title">Intervalo / Final do Jogo</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Intervalo → Final</th><th>Probabilidade</th></tr></thead>
+        <tbody>
+          <tr><td>Brasil → Brasil</td><td>P(28)</td></tr>
+          <tr><td>Brasil → Empate</td><td>P(8)</td></tr>
+          <tr><td>Brasil → Marrocos</td><td>P(5)</td></tr>
+          <tr><td>Empate → Brasil</td><td>P(18)</td></tr>
+          <tr><td>Empate → Empate</td><td>P(14)</td></tr>
+          <tr><td>Empate → Marrocos</td><td>P(10)</td></tr>
+          <tr><td>Marrocos → Brasil</td><td>P(8)</td></tr>
+          <tr><td>Marrocos → Empate</td><td>P(4)</td></tr>
+          <tr><td>Marrocos → Marrocos</td><td>P(5)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub-title">Tempo Com Mais Gols</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Período</th><th>Probabilidade</th></tr></thead>
+        <tbody>
+          <tr><td>1º Tempo marca mais</td><td>P(35)</td></tr>
+          <tr><td>2º Tempo marca mais</td><td>P(48)</td></tr>
+          <tr><td>Empate de gols</td><td>P(17)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ESCALAÇÕES -->
+  <div class="sec" id="escalacoes">
+    <div class="sec-title"><span class="sec-icon">👕</span>Escalações Prováveis</div>
+    <div class="lineups">
+      <div class="lc">
+        <div class="lc-hdr"><span class="lc-flag">🇧🇷</span><div class="lc-name">Brasil</div><span class="lc-schema">4-3-3</span></div>
+        <div class="pos-group"><div class="pos-lbl">Goleiro</div><div class="player-row"><span class="player-num">1</span><span class="player-name">Alisson</span></div></div>
+        <div class="pos-group"><div class="pos-lbl">Defesa</div>
+          <div class="player-row"><span class="player-num">2</span><span class="player-name">Danilo</span></div>
+          <div class="player-row"><span class="player-num">5</span><span class="player-name">Marquinhos</span></div>
+          <div class="player-row"><span class="player-num">4</span><span class="player-name">Gabriel Magalhães</span></div>
+          <div class="player-row"><span class="player-num">6</span><span class="player-name">Alex Sandro</span></div>
+        </div>
+        <div class="pos-group"><div class="pos-lbl">Meio-campo</div>
+          <div class="player-row"><span class="player-num">5</span><span class="player-name">Casemiro</span></div>
+          <div class="player-row"><span class="player-num">8</span><span class="player-name">Bruno Guimarães</span></div>
+          <div class="player-row"><span class="player-num">10</span><span class="player-name">Lucas Paquetá</span></div>
+        </div>
+        <div class="pos-group"><div class="pos-lbl">Ataque</div>
+          <div class="player-row"><span class="player-num">11</span><span class="player-name">Raphinha</span></div>
+          <div class="player-row"><span class="player-num">9</span><span class="player-name">Matheus Cunha</span></div>
+          <div class="player-row"><span class="player-num">7</span><span class="player-name">Vinícius Júnior</span></div>
+        </div>
+        <div class="lc-note">⚠️ Desfalques: Neymar (lesão panturrilha), Wesley (cortado)</div>
+      </div>
+      <div class="lc">
+        <div class="lc-hdr"><span class="lc-flag">🇲🇦</span><div class="lc-name">Marrocos</div><span class="lc-schema">4-3-3</span></div>
+        <div class="pos-group"><div class="pos-lbl">Goleiro</div><div class="player-row"><span class="player-num">1</span><span class="player-name">Yassine Bounou</span></div></div>
+        <div class="pos-group"><div class="pos-lbl">Defesa</div>
+          <div class="player-row"><span class="player-num">2</span><span class="player-name">Achraf Hakimi</span></div>
+          <div class="player-row"><span class="player-num">5</span><span class="player-name">Chadi Riad</span></div>
+          <div class="player-row"><span class="player-num">4</span><span class="player-name">Marwane Saadane</span></div>
+          <div class="player-row"><span class="player-num">3</span><span class="player-name">Noussair Mazraoui</span></div>
+        </div>
+        <div class="pos-group"><div class="pos-lbl">Meio-campo</div>
+          <div class="player-row"><span class="player-num">8</span><span class="player-name">Neil El Aynaoui</span></div>
+          <div class="player-row"><span class="player-num">6</span><span class="player-name">Ayyoub Bouaddi</span></div>
+          <div class="player-row"><span class="player-num">10</span><span class="player-name">Azzedine Ounahi</span></div>
+        </div>
+        <div class="pos-group"><div class="pos-lbl">Ataque</div>
+          <div class="player-row"><span class="player-num">11</span><span class="player-name">Brahim Díaz</span></div>
+          <div class="player-row"><span class="player-num">9</span><span class="player-name">Ismael Saibari</span></div>
+          <div class="player-row"><span class="player-num">7</span><span class="player-name">Chemsdine Talbi</span></div>
+        </div>
+        <div class="lc-note">⚠️ Desfalques: Nayef Aguerd (lesão), Abde Ezzalzouli (lesão joelho)</div>
+      </div>
+    </div>
+
+    <!-- Análise tática -->
+    <div class="insight"><span class="insight-icon">⚽</span><div class="insight-text">Brasil marcou 12 gols nos últimos 4 jogos com Ancelotti. Vinicius e Raphinha formam a dupla mais perigosa, explorando os corredores. Matheus Cunha assume o centro com Neymar lesionado.</div></div>
+    <div class="insight"><span class="insight-icon">🛡️</span><div class="insight-text">Marrocos chega com invencibilidade de 29 jogos e defesa sólida. Porém, Aguerd e Ezzalzouli estão cortados — baixas importantes. Brasil sofreu gols em todos os 4 amistosos de 2026.</div></div>
+    <div class="insight"><span class="insight-icon">⚡</span><div class="insight-text">Duelo chave: Hakimi x Vinícius Jr. pelo corredor esquerdo brasileiro. Quem dominar essa disputa pode definir o jogo. Hakimi é o jogador mais perigoso de Marrocos nas transições.</div></div>
+  </div>
+
+  <!-- H2H -->
+  <div class="sec" id="h2h">
+    <div class="sec-title"><span class="sec-icon">⚔️</span>Histórico H2H</div>
+    <div class="h2h-sum">
+      <div class="h2h-stat"><div class="h2h-num" style="color:#4a9eff">2</div><div class="h2h-lbl">Vitórias Brasil</div></div>
+      <div class="h2h-stat"><div class="h2h-num" style="color:var(--text2)">0</div><div class="h2h-lbl">Empates</div></div>
+      <div class="h2h-stat"><div class="h2h-num" style="color:#ff6b6b">1</div><div class="h2h-lbl">Vitórias Marrocos</div></div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Data</th><th>Casa</th><th>Placar</th><th>Visitante</th><th>Competição</th></tr></thead>
+        <tbody>
+          <tr><td>Jun 2023</td><td>Marrocos</td><td style="color:var(--green);font-weight:700">2 - 1</td><td>Brasil</td><td>Amistoso</td></tr>
+          <tr><td>Jun 1998</td><td>Brasil</td><td style="color:var(--green);font-weight:700">3 - 0</td><td>Marrocos</td><td>Copa do Mundo</td></tr>
+          <tr><td>Jun 1997</td><td>Brasil</td><td style="color:var(--green);font-weight:700">1 - 0</td><td>Marrocos</td><td>Amistoso</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="insight" style="margin-top:0"><span class="insight-icon">📊</span><div class="insight-text">Marrocos venceu o último confronto (2-1 em 2023). Ambas equipes foram vazadas em todos os amistosos de 2026, cenário favorável para ambos marcarem neste jogo.</div></div>
+  </div>
+
+  <!-- GOLS -->
+  <div class="sec" id="gols">
+    <div class="sec-title"><span class="sec-icon">⚽</span>Mercados de Gols</div>
+
+    <div class="sub-title">Total de Gols — Partida</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Mercado</th><th>Mais de</th><th>Exatamente</th><th>Menos de</th></tr></thead>
+        <tbody>
+          <tr><td>0.5 Gols</td><td>P(92)</td><td>P(8)</td><td>—</td></tr>
+          <tr><td>1.5 Gols</td><td>P(74)</td><td>P(22)</td><td>P(26)</td></tr>
+          <tr><td>2.5 Gols</td><td>P(52)</td><td>P(18)</td><td>P(48)</td></tr>
+          <tr><td>3.5 Gols</td><td>P(28)</td><td>P(14)</td><td>P(72)</td></tr>
+          <tr><td>4.5 Gols</td><td>P(14)</td><td>P(8)</td><td>P(86)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub-title">Total de Gols — 1º e 2º Tempo</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Mercado</th><th>Período</th><th>Time</th><th>Mais de</th><th>Menos de</th></tr></thead>
+        <tbody>
+          <tr><td>0.5 Gols</td><td>1º Tempo</td><td>Ambos</td><td>P(65)</td><td>P(35)</td></tr>
+          <tr><td>1.5 Gols</td><td>1º Tempo</td><td>Ambos</td><td>P(38)</td><td>P(62)</td></tr>
+          <tr><td>0.5 Gols</td><td>2º Tempo</td><td>Ambos</td><td>P(72)</td><td>P(28)</td></tr>
+          <tr><td>1.5 Gols</td><td>2º Tempo</td><td>Ambos</td><td>P(44)</td><td>P(56)</td></tr>
+          <tr><td>0.5 Gols</td><td>10 Min</td><td>Ambos</td><td>P(22)</td><td>P(78)</td></tr>
+          <tr><td>1.5 Gols</td><td>Partida</td><td>Brasil</td><td>P(58)</td><td>P(42)</td></tr>
+          <tr><td>0.5 Gols</td><td>Partida</td><td>Marrocos</td><td>P(55)</td><td>P(45)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub-title">Faixa de Gols</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Faixa</th><th>Período</th><th>Filtro</th><th>Sim</th><th>Não</th></tr></thead>
+        <tbody>
+          <tr><td>1-2 Gols</td><td>Partida</td><td>Ambos</td><td>P(42)</td><td>P(58)</td></tr>
+          <tr><td>1-3 Gols</td><td>Partida</td><td>Ambos</td><td>P(58)</td><td>P(42)</td></tr>
+          <tr><td>1-4 Gols</td><td>Partida</td><td>Ambos</td><td>P(68)</td><td>P(32)</td></tr>
+          <tr><td>1-5 Gols</td><td>Partida</td><td>Ambos</td><td>P(74)</td><td>P(26)</td></tr>
+          <tr><td>1-6 Gols</td><td>Partida</td><td>Ambos</td><td>P(78)</td><td>P(22)</td></tr>
+          <tr><td>2-3 Gols</td><td>Partida</td><td>Ambos</td><td>P(35)</td><td>P(65)</td></tr>
+          <tr><td>1-2 Gols</td><td>1º Tempo</td><td>Ambos</td><td>P(35)</td><td>P(65)</td></tr>
+          <tr><td>1-2 Gols</td><td>2º Tempo</td><td>Ambos</td><td>P(44)</td><td>P(56)</td></tr>
+          <tr><td>1-2 Gols</td><td>Partida</td><td>Brasil</td><td>P(48)</td><td>P(52)</td></tr>
+          <tr><td>1-2 Gols</td><td>Partida</td><td>Marrocos</td><td>P(35)</td><td>P(65)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub-title">Ambos os Times Marcarem</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Período</th><th>Sim</th><th>Não</th></tr></thead>
+        <tbody>
+          <tr><td>Partida</td><td>P(55)</td><td>P(45)</td></tr>
+          <tr><td>1º Tempo</td><td>P(22)</td><td>P(78)</td></tr>
+          <tr><td>2º Tempo</td><td>P(38)</td><td>P(62)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ESCANTEIOS -->
+  <div class="sec" id="escanteios">
+    <div class="sec-title"><span class="sec-icon">🚩</span>Escanteios</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Mercado</th><th>Período</th><th>Filtro</th><th>Mais de</th><th>Exatamente</th><th>Menos de</th></tr></thead>
+        <tbody>
+          <tr><td>6.5 Escanteios</td><td>Partida</td><td>Ambos</td><td>P(78)</td><td>P(12)</td><td>P(22)</td></tr>
+          <tr><td>7.5 Escanteios</td><td>Partida</td><td>Ambos</td><td>P(68)</td><td>P(14)</td><td>P(32)</td></tr>
+          <tr><td>8.5 Escanteios</td><td>Partida</td><td>Ambos</td><td>P(54)</td><td>P(12)</td><td>P(46)</td></tr>
+          <tr><td>9.5 Escanteios</td><td>Partida</td><td>Ambos</td><td>P(38)</td><td>P(10)</td><td>P(62)</td></tr>
+          <tr><td>10.5 Escanteios</td><td>Partida</td><td>Ambos</td><td>P(24)</td><td>P(8)</td><td>P(76)</td></tr>
+          <tr><td>3.5 Escanteios</td><td>1º Tempo</td><td>Ambos</td><td>P(62)</td><td>—</td><td>P(38)</td></tr>
+          <tr><td>4.5 Escanteios</td><td>2º Tempo</td><td>Ambos</td><td>P(55)</td><td>—</td><td>P(45)</td></tr>
+          <tr><td>2.5 Escanteios</td><td>Primeiros 10 Min</td><td>Ambos</td><td>P(48)</td><td>—</td><td>P(52)</td></tr>
+          <tr><td>4.5 Escanteios</td><td>Partida</td><td>Brasil</td><td>P(60)</td><td>—</td><td>P(40)</td></tr>
+          <tr><td>3.5 Escanteios</td><td>Partida</td><td>Marrocos</td><td>P(42)</td><td>—</td><td>P(58)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub-title">Tiros Livres / Laterais / Tiro de Meta / Impedimentos</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Mercado</th><th>Período</th><th>Filtro</th><th>Mais de</th><th>Menos de</th></tr></thead>
+        <tbody>
+          <tr><td>18.5 Tiros Livres</td><td>Partida</td><td>Ambos</td><td>P(62)</td><td>P(38)</td></tr>
+          <tr><td>19.5 Tiros Livres</td><td>Partida</td><td>Ambos</td><td>P(48)</td><td>P(52)</td></tr>
+          <tr><td>20.5 Tiros Livres</td><td>Partida</td><td>Ambos</td><td>P(35)</td><td>P(65)</td></tr>
+          <tr><td>9.5 Tiros Livres</td><td>1º Tempo</td><td>Ambos</td><td>P(55)</td><td>P(45)</td></tr>
+          <tr><td>28.5 Laterais</td><td>Partida</td><td>Ambos</td><td>P(55)</td><td>P(45)</td></tr>
+          <tr><td>29.5 Laterais</td><td>Partida</td><td>Ambos</td><td>P(44)</td><td>P(56)</td></tr>
+          <tr><td>30.5 Laterais</td><td>Partida</td><td>Ambos</td><td>P(32)</td><td>P(68)</td></tr>
+          <tr><td>7.5 Tiro de Meta</td><td>Partida</td><td>Ambos</td><td>P(68)</td><td>P(32)</td></tr>
+          <tr><td>8.5 Tiro de Meta</td><td>Partida</td><td>Ambos</td><td>P(52)</td><td>P(48)</td></tr>
+          <tr><td>9.5 Tiro de Meta</td><td>Partida</td><td>Ambos</td><td>P(38)</td><td>P(62)</td></tr>
+          <tr><td>3.5 Impedimentos</td><td>Partida</td><td>Ambos</td><td>P(52)</td><td>P(48)</td></tr>
+          <tr><td>2.5 Impedimentos</td><td>Partida</td><td>Brasil</td><td>P(44)</td><td>P(56)</td></tr>
+          <tr><td>1.5 Impedimentos</td><td>Partida</td><td>Marrocos</td><td>P(60)</td><td>P(40)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CARTÕES -->
+  <div class="sec" id="cartoes">
+    <div class="sec-title"><span class="sec-icon">🟨</span>Cartões — Árbitro: Slavko Vinčić (4.0 amarelos · 0.3 vermelhos/jogo)</div>
+
+    <div class="sub-title">Total de Cartões</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Mercado</th><th>Período</th><th>Filtro</th><th>Mais de</th><th>Exatamente</th><th>Menos de</th></tr></thead>
+        <tbody>
+          <tr><td>1.5 Cartões</td><td>Partida</td><td>Ambos</td><td>P(78)</td><td>P(12)</td><td>P(22)</td></tr>
+          <tr><td>2.5 Cartões</td><td>Partida</td><td>Ambos</td><td>P(58)</td><td>P(16)</td><td>P(42)</td></tr>
+          <tr><td>3.5 Cartões</td><td>Partida</td><td>Ambos</td><td>P(38)</td><td>P(14)</td><td>P(62)</td></tr>
+          <tr><td>4.5 Cartões</td><td>Partida</td><td>Ambos</td><td>P(22)</td><td>P(10)</td><td>P(78)</td></tr>
+          <tr><td>0.5 Cartões</td><td>1º Tempo</td><td>Ambos</td><td>P(72)</td><td>—</td><td>P(28)</td></tr>
+          <tr><td>1.5 Cartões</td><td>1º Tempo</td><td>Ambos</td><td>P(42)</td><td>—</td><td>P(58)</td></tr>
+          <tr><td>0.5 Cartões</td><td>2º Tempo</td><td>Ambos</td><td>P(68)</td><td>—</td><td>P(32)</td></tr>
+          <tr><td>0.5 Cartões</td><td>Primeiros 10 Min</td><td>Ambos</td><td>P(35)</td><td>—</td><td>P(65)</td></tr>
+          <tr><td>0.5 Cartões</td><td>Partida</td><td>Brasil</td><td>P(65)</td><td>—</td><td>P(35)</td></tr>
+          <tr><td>0.5 Cartões</td><td>Partida</td><td>Marrocos</td><td>P(68)</td><td>—</td><td>P(32)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub-title">Cartão Vermelho e Especiais</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Mercado</th><th>Sim</th><th>Não</th></tr></thead>
+        <tbody>
+          <tr><td>Cartão Vermelho — Partida</td><td>P(18)</td><td>P(82)</td></tr>
+          <tr><td>Cartão Vermelho — 1º Tempo</td><td>P(8)</td><td>P(92)</td></tr>
+          <tr><td>Cartão Vermelho — 2º Tempo</td><td>P(12)</td><td>P(88)</td></tr>
+          <tr><td>Ambos os times recebem cartão</td><td>P(55)</td><td>P(45)</td></tr>
+          <tr><td>Dois ou mais cartões — Ambos</td><td>P(28)</td><td>P(72)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub-title">Time com Maior Número de</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Mercado</th><th>Brasil</th><th>Empate</th><th>Marrocos</th></tr></thead>
+        <tbody>
+          <tr><td>Mais cartões</td><td>P(42)</td><td>P(18)</td><td>P(40)</td></tr>
+          <tr><td>Mais escanteios</td><td>P(58)</td><td>P(12)</td><td>P(30)</td></tr>
+          <tr><td>Mais chutes ao gol</td><td>P(62)</td><td>P(8)</td><td>P(30)</td></tr>
+          <tr><td>Mais chutes</td><td>P(60)</td><td>P(8)</td><td>P(32)</td></tr>
+          <tr><td>Mais desarmes</td><td>P(45)</td><td>P(12)</td><td>P(43)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub-title">Total de Chutes ao Gol / Chutes</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Mercado</th><th>Período</th><th>Filtro</th><th>Mais de</th><th>Menos de</th></tr></thead>
+        <tbody>
+          <tr><td>4.5 Chutes ao Gol</td><td>Partida</td><td>Ambos</td><td>P(68)</td><td>P(32)</td></tr>
+          <tr><td>5.5 Chutes ao Gol</td><td>Partida</td><td>Ambos</td><td>P(52)</td><td>P(48)</td></tr>
+          <tr><td>3.5 Chutes ao Gol</td><td>Partida</td><td>Brasil</td><td>P(62)</td><td>P(38)</td></tr>
+          <tr><td>2.5 Chutes ao Gol</td><td>Partida</td><td>Marrocos</td><td>P(42)</td><td>P(58)</td></tr>
+          <tr><td>2.5 Chutes ao Gol</td><td>1º Tempo</td><td>Ambos</td><td>P(58)</td><td>P(42)</td></tr>
+          <tr><td>2.5 Chutes ao Gol</td><td>2º Tempo</td><td>Ambos</td><td>P(62)</td><td>P(38)</td></tr>
+          <tr><td>16.5 Chutes</td><td>Partida</td><td>Ambos</td><td>P(72)</td><td>P(28)</td></tr>
+          <tr><td>18.5 Chutes</td><td>Partida</td><td>Ambos</td><td>P(58)</td><td>P(42)</td></tr>
+          <tr><td>20.5 Chutes</td><td>Partida</td><td>Ambos</td><td>P(42)</td><td>P(58)</td></tr>
+          <tr><td>22.5 Chutes</td><td>Partida</td><td>Ambos</td><td>P(28)</td><td>P(72)</td></tr>
+          <tr><td>24.5 Chutes</td><td>Partida</td><td>Ambos</td><td>P(18)</td><td>P(82)</td></tr>
+          <tr><td>8.5 Chutes</td><td>Partida</td><td>Brasil</td><td>P(65)</td><td>P(35)</td></tr>
+          <tr><td>7.5 Chutes</td><td>Partida</td><td>Marrocos</td><td>P(48)</td><td>P(52)</td></tr>
+          <tr><td>10.5 Chutes</td><td>1º Tempo</td><td>Ambos</td><td>P(44)</td><td>P(56)</td></tr>
+          <tr><td>10.5 Chutes</td><td>2º Tempo</td><td>Ambos</td><td>P(52)</td><td>P(48)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PLACAR -->
+  <div class="sec" id="placar">
+    <div class="sec-title"><span class="sec-icon">🎯</span>Placar Exato e Margem de Vitória</div>
+
+    <div class="sub-title">Placar Exato — Resultado Final</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Placar</th><th>Brasil vence</th><th>Empate</th><th>Marrocos vence</th></tr></thead>
+        <tbody>
+          <tr><td>0-0</td><td>—</td><td>P(8)</td><td>—</td></tr>
+          <tr><td>1-0</td><td>P(18)</td><td>—</td><td>P(12)</td></tr>
+          <tr><td>1-1</td><td>—</td><td>P(14)</td><td>—</td></tr>
+          <tr><td>2-0</td><td>P(12)</td><td>—</td><td>P(8)</td></tr>
+          <tr><td>2-1</td><td>P(10)</td><td>—</td><td>P(6)</td></tr>
+          <tr><td>2-2</td><td>—</td><td>P(6)</td><td>—</td></tr>
+          <tr><td>3-0</td><td>P(8)</td><td>—</td><td>P(4)</td></tr>
+          <tr><td>3-1</td><td>P(5)</td><td>—</td><td>P(2)</td></tr>
+          <tr><td>3-2</td><td>P(3)</td><td>—</td><td>P(2)</td></tr>
+          <tr><td>4-0</td><td>P(3)</td><td>—</td><td>—</td></tr>
+          <tr><td>3-3</td><td>—</td><td>P(2)</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub-title">Placar Exato — Resultado do Intervalo</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Placar Intervalo</th><th>Probabilidade</th></tr></thead>
+        <tbody>
+          <tr><td>0-0</td><td>P(52)</td></tr>
+          <tr><td>1-0 Brasil</td><td>P(28)</td></tr>
+          <tr><td>1-1</td><td>P(14)</td></tr>
+          <tr><td>2-0 Brasil</td><td>P(8)</td></tr>
+          <tr><td>0-1 Marrocos</td><td>P(12)</td></tr>
+          <tr><td>1-0 Marrocos</td><td>P(10)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub-title">Margem de Vitória</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Margem</th><th>Período</th><th>Brasil</th><th>Qualquer Time</th><th>Marrocos</th></tr></thead>
+        <tbody>
+          <tr><td>2+ gols</td><td>Partida</td><td>P(22)</td><td>P(32)</td><td>P(10)</td></tr>
+          <tr><td>3+ gols</td><td>Partida</td><td>P(10)</td><td>P(14)</td><td>P(4)</td></tr>
+          <tr><td>4+ gols</td><td>Partida</td><td>P(4)</td><td>P(6)</td><td>P(2)</td></tr>
+          <tr><td>5+ gols</td><td>Partida</td><td>P(2)</td><td>P(3)</td><td>P(1)</td></tr>
+          <tr><td>Exatamente 1 gol</td><td>Partida</td><td>P(28)</td><td>P(42)</td><td>P(18)</td></tr>
+          <tr><td>Exatamente 2 gols</td><td>Partida</td><td>P(18)</td><td>P(26)</td><td>P(10)</td></tr>
+          <tr><td>Exatamente 3 gols</td><td>Partida</td><td>P(8)</td><td>P(12)</td><td>P(4)</td></tr>
+          <tr><td>2+ gols</td><td>1º Tempo</td><td>P(12)</td><td>P(16)</td><td>P(5)</td></tr>
+          <tr><td>1 gol</td><td>1º Tempo</td><td>P(22)</td><td>P(30)</td><td>P(10)</td></tr>
+          <tr><td>2+ gols</td><td>2º Tempo</td><td>P(16)</td><td>P(22)</td><td>P(6)</td></tr>
+          <tr><td>1 gol</td><td>2º Tempo</td><td>P(28)</td><td>P(38)</td><td>P(12)</td></tr>
+          <tr><td>2+ gols</td><td>10 Minutos</td><td>P(5)</td><td>P(7)</td><td>P(2)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ESPECIAIS -->
+  <div class="sec" id="especiais">
+    <div class="sec-title"><span class="sec-icon">⭐</span>Especiais por Time</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Mercado</th><th>Brasil</th><th>Marrocos</th></tr></thead>
+        <tbody>
+          <tr><td>Para Ganhar de Virada</td><td>P(18)</td><td>P(14)</td></tr>
+          <tr><td>Para Ganhar de Zero</td><td>P(28)</td><td>P(22)</td></tr>
+          <tr><td>Ganhar Um dos Tempos</td><td>P(62)</td><td>P(42)</td></tr>
+          <tr><td>Ganhar Ambos os Tempos</td><td>P(22)</td><td>P(12)</td></tr>
+          <tr><td>Marcar em Ambos os Tempos</td><td>P(38)</td><td>P(28)</td></tr>
+          <tr><td>Marcar o Primeiro Gol</td><td>P(44)</td><td>P(35)</td></tr>
+          <tr><td>Marcar o Último Gol</td><td>P(42)</td><td>P(32)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- JOGADORES -->
+  <div class="sec" id="jogadores">
+    <div class="sec-title"><span class="sec-icon">👤</span>Probabilidades por Jogador</div>
+
+    <div class="sub-title">Brasil 🇧🇷</div>
+    <div class="tbl-wrap">
+      <table class="jog-table">
+        <thead><tr><th>Jogador</th><th>Pos</th><th>Gol</th><th>Assist.</th><th>Gol/Assist.</th><th>Cartão</th><th>Chutes Gol 1+</th><th>Chutes 1+</th><th>Faltas 1+</th><th>Sofre Falta 1+</th></tr></thead>
+        <tbody>
+          <tr><td class="jog-name">Vinícius Júnior</td><td>ATA</td><td>P(42)</td><td>P(38)</td><td>P(62)</td><td>P(22)</td><td>P(58)</td><td>P(65)</td><td>P(28)</td><td>P(52)</td></tr>
+          <tr><td class="jog-name">Raphinha</td><td>ATA</td><td>P(35)</td><td>P(45)</td><td>P(62)</td><td>P(18)</td><td>P(52)</td><td>P(60)</td><td>P(22)</td><td>P(48)</td></tr>
+          <tr><td class="jog-name">Matheus Cunha</td><td>ATA</td><td>P(32)</td><td>P(30)</td><td>P(50)</td><td>P(20)</td><td>P(45)</td><td>P(52)</td><td>P(30)</td><td>P(42)</td></tr>
+          <tr><td class="jog-name">Lucas Paquetá</td><td>MEI</td><td>P(22)</td><td>P(40)</td><td>P(52)</td><td>P(28)</td><td>P(35)</td><td>P(45)</td><td>P(35)</td><td>P(40)</td></tr>
+          <tr><td class="jog-name">Bruno Guimarães</td><td>MEI</td><td>P(18)</td><td>P(28)</td><td>P(38)</td><td>P(35)</td><td>P(28)</td><td>P(40)</td><td>P(42)</td><td>P(35)</td></tr>
+          <tr><td class="jog-name">Casemiro</td><td>MEI</td><td>P(12)</td><td>P(18)</td><td>P(25)</td><td>P(42)</td><td>P(20)</td><td>P(30)</td><td>P(48)</td><td>P(30)</td></tr>
+          <tr><td class="jog-name">Danilo</td><td>DEF</td><td>P(8)</td><td>P(20)</td><td>P(25)</td><td>P(32)</td><td>P(15)</td><td>P(25)</td><td>P(38)</td><td>P(28)</td></tr>
+          <tr><td class="jog-name">Alex Sandro</td><td>DEF</td><td>P(6)</td><td>P(18)</td><td>P(22)</td><td>P(30)</td><td>P(12)</td><td>P(20)</td><td>P(32)</td><td>P(25)</td></tr>
+          <tr><td class="jog-name">Marquinhos</td><td>DEF</td><td>P(10)</td><td>P(8)</td><td>P(16)</td><td>P(25)</td><td>P(12)</td><td>P(18)</td><td>P(30)</td><td>P(22)</td></tr>
+          <tr><td class="jog-name">Gabriel Magalhães</td><td>DEF</td><td>P(8)</td><td>P(6)</td><td>P(12)</td><td>P(22)</td><td>P(10)</td><td>P(15)</td><td>P(28)</td><td>P(18)</td></tr>
+          <tr><td class="jog-name">Alisson</td><td>GOL</td><td>—</td><td>—</td><td>—</td><td>P(8)</td><td>—</td><td>—</td><td>P(5)</td><td>P(5)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub-title">Marrocos 🇲🇦</div>
+    <div class="tbl-wrap">
+      <table class="jog-table">
+        <thead><tr><th>Jogador</th><th>Pos</th><th>Gol</th><th>Assist.</th><th>Gol/Assist.</th><th>Cartão</th><th>Chutes Gol 1+</th><th>Chutes 1+</th><th>Faltas 1+</th><th>Sofre Falta 1+</th></tr></thead>
+        <tbody>
+          <tr><td class="jog-name">Brahim Díaz</td><td>ATA</td><td>P(28)</td><td>P(38)</td><td>P(52)</td><td>P(22)</td><td>P(42)</td><td>P(52)</td><td>P(28)</td><td>P(45)</td></tr>
+          <tr><td class="jog-name">Ismael Saibari</td><td>ATA</td><td>P(22)</td><td>P(28)</td><td>P(42)</td><td>P(18)</td><td>P(35)</td><td>P(42)</td><td>P(22)</td><td>P(38)</td></tr>
+          <tr><td class="jog-name">Chemsdine Talbi</td><td>ATA</td><td>P(20)</td><td>P(22)</td><td>P(35)</td><td>P(20)</td><td>P(30)</td><td>P(38)</td><td>P(25)</td><td>P(32)</td></tr>
+          <tr><td class="jog-name">Achraf Hakimi</td><td>DEF</td><td>P(15)</td><td>P(42)</td><td>P(48)</td><td>P(32)</td><td>P(28)</td><td>P(40)</td><td>P(35)</td><td>P(42)</td></tr>
+          <tr><td class="jog-name">Azzedine Ounahi</td><td>MEI</td><td>P(18)</td><td>P(25)</td><td>P(35)</td><td>P(30)</td><td>P(30)</td><td>P(40)</td><td>P(38)</td><td>P(35)</td></tr>
+          <tr><td class="jog-name">Neil El Aynaoui</td><td>MEI</td><td>P(10)</td><td>P(18)</td><td>P(25)</td><td>P(35)</td><td>P(18)</td><td>P(28)</td><td>P(42)</td><td>P(30)</td></tr>
+          <tr><td class="jog-name">Ayyoub Bouaddi</td><td>MEI</td><td>P(8)</td><td>P(15)</td><td>P(20)</td><td>P(30)</td><td>P(15)</td><td>P(25)</td><td>P(38)</td><td>P(28)</td></tr>
+          <tr><td class="jog-name">Noussair Mazraoui</td><td>DEF</td><td>P(6)</td><td>P(18)</td><td>P(22)</td><td>P(28)</td><td>P(12)</td><td>P(20)</td><td>P(30)</td><td>P(25)</td></tr>
+          <tr><td class="jog-name">Chadi Riad</td><td>DEF</td><td>P(5)</td><td>P(5)</td><td>P(8)</td><td>P(25)</td><td>P(8)</td><td>P(12)</td><td>P(28)</td><td>P(20)</td></tr>
+          <tr><td class="jog-name">Marwane Saadane</td><td>DEF</td><td>P(5)</td><td>P(5)</td><td>P(8)</td><td>P(22)</td><td>P(8)</td><td>P(12)</td><td>P(25)</td><td>P(18)</td></tr>
+          <tr><td class="jog-name">Yassine Bounou</td><td>GOL</td><td>—</td><td>—</td><td>—</td><td>P(8)</td><td>—</td><td>—</td><td>P(5)</td><td>P(5)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub-title">Mercados de Jogadores Especiais</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Mercado</th><th>Jogadores</th><th>Probabilidade</th></tr></thead>
+        <tbody>
+          <tr><td>Para Qualquer Um Marcar Primeiro</td><td>Vinícius Jr. + Raphinha</td><td>P(58)</td></tr>
+          <tr><td>Para Qualquer Um Marcar</td><td>Vinícius Jr. + Brahim Díaz</td><td>P(55)</td></tr>
+          <tr><td>Para Qualquer Um dar Assistência</td><td>Hakimi + Raphinha</td><td>P(52)</td></tr>
+          <tr><td>Qualquer Jogador Receber Cartão</td><td>Casemiro + Hakimi</td><td>P(58)</td></tr>
+          <tr><td>Qualquer Jogador Receber Cartão</td><td>Casemiro + El Aynaoui</td><td>P(55)</td></tr>
+          <tr><td>Defesas de Goleiro Alisson 3+</td><td>Alisson</td><td>P(52)</td></tr>
+          <tr><td>Defesas de Goleiro Bounou 4+</td><td>Bounou</td><td>P(48)</td></tr>
+          <tr><td>Jogador Cabeçada ao Gol (1+)</td><td>Marquinhos</td><td>P(35)</td></tr>
+          <tr><td>Jogador Cabeçada ao Gol (1+)</td><td>Chadi Riad</td><td>P(28)</td></tr>
+          <tr><td>Jogador Chute de Fora Área (1+)</td><td>Raphinha</td><td>P(48)</td></tr>
+          <tr><td>Jogador Chute de Fora Área (1+)</td><td>Brahim Díaz</td><td>P(38)</td></tr>
+          <tr><td>Jogador Passes (50+)</td><td>Bruno Guimarães</td><td>P(62)</td></tr>
+          <tr><td>Jogador Desarmes (2+)</td><td>Casemiro</td><td>P(45)</td></tr>
+          <tr><td>Jogador Desarmes (2+)</td><td>El Aynaoui</td><td>P(42)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- RECOMENDAÇÕES -->
+  <div class="sec" id="recomendacoes">
+    <div class="sec-title"><span class="sec-icon">💡</span>Apostas Recomendadas</div>
+    <div class="picks">
+      <div class="pick"><div class="pick-left"><div class="pick-market">Chance Dupla</div><div class="pick-aposta">Brasil ou Empate</div></div><span class="prob prob-g"><span class="prob-dot dot-g"></span>72%</span></div>
+      <div class="pick"><div class="pick-left"><div class="pick-market">Total de Gols</div><div class="pick-aposta">Mais de 1.5 gols</div></div><span class="prob prob-g"><span class="prob-dot dot-g"></span>74%</span></div>
+      <div class="pick"><div class="pick-left"><div class="pick-market">Total de Cartões</div><div class="pick-aposta">Mais de 1.5 cartões</div></div><span class="prob prob-g"><span class="prob-dot dot-g"></span>78%</span></div>
+      <div class="pick"><div class="pick-left"><div class="pick-market">Escanteios</div><div class="pick-aposta">Mais de 6.5 escanteios</div></div><span class="prob prob-g"><span class="prob-dot dot-g"></span>78%</span></div>
+      <div class="pick"><div class="pick-left"><div class="pick-market">Total de Gols</div><div class="pick-aposta">Menos de 3.5 gols</div></div><span class="prob prob-g"><span class="prob-dot dot-g"></span>72%</span></div>
+      <div class="pick"><div class="pick-left"><div class="pick-market">Jogador Gol ou Assist.</div><div class="pick-aposta">Raphinha</div></div><span class="prob prob-g"><span class="prob-dot dot-g"></span>62%</span></div>
+      <div class="pick"><div class="pick-left"><div class="pick-market">Ambos Marcam</div><div class="pick-aposta">Sim — Partida</div></div><span class="prob prob-a"><span class="prob-dot dot-a"></span>55%</span></div>
+      <div class="pick"><div class="pick-left"><div class="pick-market">Jogador a Marcar</div><div class="pick-aposta">Vinícius Júnior</div></div><span class="prob prob-a"><span class="prob-dot dot-a"></span>42%</span></div>
+      <div class="pick"><div class="pick-left"><div class="pick-market">Resultado</div><div class="pick-aposta">Vitória Brasil</div></div><span class="prob prob-a"><span class="prob-dot dot-a"></span>48%</span></div>
+      <div class="pick"><div class="pick-left"><div class="pick-market">Placar Exato</div><div class="pick-aposta">1-0 Brasil</div></div><span class="prob prob-r"><span class="prob-dot dot-r"></span>18%</span></div>
+    </div>
+  </div>
+
+  <div class="fonte">Dados: API-Football · Football-Data.org · Análise IA · 13/06/2026</div>
+
+</div>
+
+<script>
+// Renderiza probabilidades coloridas
+document.querySelectorAll('td').forEach(td => {
+  const m = td.textContent.match(/^P\((\d+)\)$/);
+  if (!m) return;
+  const v = parseInt(m[1]);
+  let cls, dot, sym;
+  if (v >= 65) { cls = 'prob-g'; dot = '#1dbe85'; sym = '●'; }
+  else if (v >= 40) { cls = 'prob-a'; dot = '#f5a623'; sym = '◐'; }
+  else { cls = 'prob-r'; dot = '#ff6b6b'; sym = '○'; }
+  td.innerHTML = `<span class="prob ${cls}" style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap"><span style="width:6px;height:6px;border-radius:50%;background:${dot};display:inline-block;flex-shrink:0"></span>${sym} ${v}%</span>`;
+});
+</script>
+</body>
+</html>
